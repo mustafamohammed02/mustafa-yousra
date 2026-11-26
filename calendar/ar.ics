@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Mustafa and Yousra//Wedding//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:mustafa-yousra-wedding-20261228-ar@invitation
+DTSTAMP:20261119T150000Z
+DTSTART:20261228T170000Z
+DTEND:20261228T220000Z
+SUMMARY:حفل زفاف مصطفى محمد زيدان ويسرا شريف كامل
+LOCATION:فندق لوسيال - قاعة لا رين، مصر الجديد
+ ة، القاهرة
+DESCRIPTION:يسعدنا ويشرفنا دعوتكم لحضور حفل زف
+ اف مصطفى محمد زيدان ويسرا شريف كامل.
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:حفل زفاف مصطفى محمد زيدان ويسرا شريف كامل غداً الساعة ٧:
+ ٠٠ مساءً
+END:VALARM
+END:VEVENT
+END:VCALENDAR

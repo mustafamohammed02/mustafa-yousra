@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Mustafa and Yousra//Wedding//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:mustafa-yousra-wedding-20261228-en@invitation
+DTSTAMP:20261119T150000Z
+DTSTART:20261228T170000Z
+DTEND:20261228T220000Z
+SUMMARY:Mustafa Mohamed Zeidan & Yousra Sherif Kamel's Wedding
+LOCATION:Le Ciel Hotel - La Reine Hall\, Heliopolis\, Cairo
+DESCRIPTION:Together with their families\, Mustafa Mohamed Zeidan and Yousra Shar
+ if joyfully invite you to celebrate their wedding.
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:Mustafa Mohamed Zeidan & Yousra Sherif Kamel's wedding is tomorrow at 7:00 PM
+END:VALARM
+END:VEVENT
+END:VCALENDAR

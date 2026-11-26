@@ -15,7 +15,7 @@
 html{scroll-behavior:smooth}
 body{margin:0;background:#e9e8e2;color:var(--ink);font-family:'Cairo',sans-serif}
 .page{position:relative;max-width:760px;min-height:100vh;margin:28px auto;padding:clamp(28px,7vw,72px) clamp(22px,7vw,76px);overflow:hidden;background:var(--paper);box-shadow:0 18px 70px #24334a18}
-.page:before{content:"";position:absolute;inset:12px;border:1px solid #d9d9d1;pointer-events:none}
+.lang-toggle{position:relative;z-index:5;display:block;margin:0 auto 20px;padding:7px 18px;border:1px solid var(--line);background:transparent;color:var(--ink);font:500 12px Cairo,sans-serif;cursor:pointer;letter-spacing:.4px}.page:before{content:"";position:absolute;inset:12px;border:1px solid #d9d9d1;pointer-events:none}
 .corner{position:absolute;width:190px;height:190px;opacity:.42;pointer-events:none}
 .tl{top:-16px;left:-22px}.tr{top:-16px;right:-22px;transform:scaleX(-1)}
 .bl{bottom:-20px;left:-22px;transform:scaleY(-1)}.br{bottom:-20px;right:-22px;transform:scale(-1)}
@@ -51,6 +51,7 @@ body{margin:0;background:#e9e8e2;color:var(--ink);font-family:'Cairo',sans-serif
 </head>
 <body>
 <main class="page">
+<button class="lang-toggle" id="langToggle" type="button" aria-label="Switch language">English</button>
 <svg class="corner tl" viewBox="0 0 200 200" fill="none" stroke="#8295a8" stroke-width="1.1"><path d="M2 2C45 20 49 54 69 80S117 115 164 102M5 4C24 45 28 70 18 108M9 7C55 14 80 30 99 59M30 14C42 47 62 64 91 74M13 53C42 50 63 58 83 79M17 86C45 74 66 77 89 95M67 4C75 35 96 53 125 60M101 16C110 40 135 52 170 49M40 105C59 121 73 145 74 181M74 80C93 100 107 126 103 158M112 94C130 110 146 133 148 166"/></svg>
 <svg class="corner tr" viewBox="0 0 200 200" fill="none" stroke="#8295a8" stroke-width="1.1"><path d="M2 2C45 20 49 54 69 80S117 115 164 102M5 4C24 45 28 70 18 108M9 7C55 14 80 30 99 59M30 14C42 47 62 64 91 74M13 53C42 50 63 58 83 79M17 86C45 74 66 77 89 95M67 4C75 35 96 53 125 60M101 16C110 40 135 52 170 49M40 105C59 121 73 145 74 181M74 80C93 100 107 126 103 158M112 94C130 110 146 133 148 166"/></svg>
 <svg class="corner bl" viewBox="0 0 200 200" fill="none" stroke="#8295a8" stroke-width="1.1"><path d="M2 2C45 20 49 54 69 80S117 115 164 102M5 4C24 45 28 70 18 108M9 7C55 14 80 30 99 59M30 14C42 47 62 64 91 74M13 53C42 50 63 58 83 79M17 86C45 74 66 77 89 95M67 4C75 35 96 53 125 60M101 16C110 40 135 52 170 49M40 105C59 121 73 145 74 181M74 80C93 100 107 126 103 158M112 94C130 110 146 133 148 166"/></svg>
@@ -92,6 +93,56 @@ body{margin:0;background:#e9e8e2;color:var(--ink);font-family:'Cairo',sans-serif
 <p class="note">نتشرف بمشاركتكم أجمل لحظاتنا</p>
 </main>
 <script>
+const translations = new Map([
+["بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيم","In the name of Allah, the Most Gracious, the Most Merciful"],
+["يسعدنا ويشرّفنا دعوتكم","We are delighted and honoured to invite you"],
+["لحضور حفل زفافنا","to celebrate our wedding"],
+["بكل حب نبدأ حكايتنا","With love, our story begins"],
+["مصطفى محمد زيدان","Mustafa Mohamed Zaidan"],
+["يسرا شريف كامل","Yousra Sherif Kamel"],
+["وذلك يوم الاثنين 28 ديسمبر 2026","Join us on Monday, 28 December 2026"],
+["من الساعة 7:00 مساءً حتى 12:00 منتصف الليل","From 7:00 PM until midnight"],
+["ديسمبر","December"],
+["السنة","Year"],
+["مساءً","PM"],
+["قاعة الفرح","Wedding Venue"],
+["Le Ciel Hotel","Le Ciel Hotel"],
+["La Rein Hall","La Rein Hall"],
+["شارع صلاح سالم، مدينة نصر، القاهرة","Salah Salem Street, Nasr City, Cairo"],
+["الموقع على Google Maps","Open in Google Maps"],
+["يشرفنا حضوركم","We look forward to welcoming you"],
+["باقي على فرحتنا","Counting down to our wedding"],
+["يوم","Days"],
+["ساعة","Hours"],
+["دقيقة","Minutes"],
+["ثانية","Seconds"],
+["أضف إلى التقويم","Add to Calendar"],
+["تأكيد الحضور","RSVP"],
+["فرحتنا تكمل بوجودكم","Our celebration is complete with you"],
+["نتشرف بمشاركتكم أجمل لحظاتنا","We would be honoured to share our special day with you"],
+["اليوم فرحتنا!","Today is our special day!"]
+]);
+let english = false;
+const originalTexts = new WeakMap();
+function setLanguage(toEnglish) {
+  english = toEnglish;
+  const walker = document.createTreeWalker(document.querySelector('.page'), NodeFilter.SHOW_TEXT);
+  let node;
+  while ((node = walker.nextNode())) {
+    if (!originalTexts.has(node)) originalTexts.set(node, node.nodeValue);
+    const original = originalTexts.get(node).trim();
+    const translated = translations.get(original);
+    if (translated) {
+      const leading = originalTexts.get(node).match(/^\s*/)?.[0] || "";
+      const trailing = originalTexts.get(node).match(/\s*$/)?.[0] || "";
+      node.nodeValue = toEnglish ? leading + translated + trailing : originalTexts.get(node);
+    }
+  }
+  document.documentElement.lang = toEnglish ? 'en' : 'ar';
+  document.documentElement.dir = toEnglish ? 'ltr' : 'rtl';
+  document.getElementById('langToggle').textContent = toEnglish ? 'العربية' : 'English';
+}
+document.getElementById('langToggle').addEventListener('click', () => setLanguage(!english));
 const target = new Date('2026-12-28T19:00:00+02:00').getTime();
 const ids = ['days','hours','minutes','seconds'];
 function tick(){

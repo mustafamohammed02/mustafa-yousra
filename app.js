@@ -440,6 +440,15 @@
     const less = $('#rsvpLess'), more = $('#rsvpMore'), send = $('#rsvpSend');
     const max = seats || 10;
     const slot = guest || '*';                    // replies are remembered per invitation link
+    let replyIds = {};
+    try { replyIds = JSON.parse(store.get('my-rsvp-ids') || '{}') || {}; } catch (e) { replyIds = {}; }
+    function replyId() {
+      if (!/^[0-9a-f-]{36}$/i.test(replyIds[slot] || '')) {
+        replyIds[slot] = crypto.randomUUID();
+        store.set('my-rsvp-ids', JSON.stringify(replyIds));
+      }
+      return replyIds[slot];
+    }
     let all = {};
     try { all = JSON.parse(store.get('my-rsvp') || '{}') || {}; } catch (e) { all = {}; }
     let saved = all[slot] || null;
@@ -509,7 +518,7 @@
           const res = await fetch('/api/rsvp', {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({ v: 1, name, coming: choice, count: reply.people, note: reply.note, lang, n: seats, k: linkKey, hp_x7: form.elements.hp_x7.value }),
+            body: JSON.stringify({ v: 1, id: replyId(), name, coming: choice, count: reply.people, note: reply.note, lang, n: seats, k: linkKey, hp_x7: form.elements.hp_x7.value }),
           });
           const data = await res.json().catch(() => ({}));
           if (data.error === 'closed') throw Object.assign(new Error('closed'), { key: 'rsvpErrClosed' });
@@ -536,26 +545,6 @@
     show(saved ? 'done' : 'form');
     return { render };
   })();
-
-  // ---- Count the open, for the couple's dashboard (once per guest and phone) --
-  function countOpen() {
-    if (!guest || !linkKey) return;                                         // only signed personal links are counted
-    if (preview || params.has('open') || store.get('my-admin')) return;   // not previews, not the couple's own phones
-    let seen = [];
-    try { seen = JSON.parse(store.get('my-seen') || '[]'); } catch (e) { seen = []; }
-    if (!Array.isArray(seen)) seen = [];
-    const id = guest;
-    if (seen.indexOf(id) >= 0) return;
-    fetch('/api/track', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ v: 1, to: guest, n: seats, k: linkKey, lang }),
-      keepalive: true,
-    }).then((r) => {
-      if (r.ok) { seen.push(id); store.set('my-seen', JSON.stringify(seen.slice(-30))); }
-    }).catch(() => { /* offline: it is counted on the next visit */ });
-  }
-  addEventListener('load', () => setTimeout(countOpen, 1500));
 
   // ---- Opening ------------------------------------------------------------
   const gate = $('#gate');
